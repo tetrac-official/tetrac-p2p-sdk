@@ -1,6 +1,6 @@
 {
   "name": "@tetrac/p2p-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reusable, transport-agnostic peer-to-peer end-to-end encrypted messaging SDK for Next.js / React frontends. NaCl Box (X25519-XSalsa20-Poly1305) crypto with a pluggable transport interface and ready-made React hooks.",
   "license": "MIT",
   "author": "Tetrac",
@@ -52,8 +52,13 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build"
   },
@@ -73,11 +78,23 @@
     }
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.2",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.2.3",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.8.4",
     "react": "^19.0.0",
+    "react-dom": "^19.2.7",
     "tsup": "^8.3.0",
     "typescript": "^5.6.0",
+    "typescript-eslint": "^8.61.1",
     "vitest": "^2.1.0"
   },
   "engines": {

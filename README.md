@@ -1,5 +1,7 @@
 # @tetrac/p2p-sdk
 
+[![npm version](https://img.shields.io/npm/v/@tetrac/p2p-sdk)](https://www.npmjs.com/package/@tetrac/p2p-sdk) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![types: TypeScript](https://img.shields.io/badge/types-TypeScript-blue.svg)](https://www.npmjs.com/package/@tetrac/p2p-sdk)
+
 Transport-agnostic **peer-to-peer end-to-end encrypted messaging** for Next.js / React frontends.
 
 NaCl Box (X25519-XSalsa20-Poly1305 — the same authenticated public-key crypto family as Signal),
@@ -209,4 +211,4 @@ npm test           # vitest run
 
 ## License
 
-MIT © Tetrac
+[MIT](./LICENSE) © Tetrac

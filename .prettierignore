@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+package-lock.json
+examples
+# Hand-authored docs — keep their deliberate formatting.
+*.md
+audit
