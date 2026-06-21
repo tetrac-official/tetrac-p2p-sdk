@@ -251,7 +251,7 @@ Each `DecodedMessage` carries: `decrypted` (plaintext or `null`), `isMe`, `isEnc
 
 ## Step 4 — Security checklist (do not skip)
 
-This SDK is a **v0.1.0 audited baseline**. The crypto is sound against eavesdroppers, but you must
+This SDK is a **v0.1.1 audited baseline**. The crypto is sound against eavesdroppers, but you must
 integrate it correctly and understand what it does NOT provide.
 
 - ✅ **Pin the peer.** Pass `peer: peerWalletAddress` to `useE2EChat` (or `peerAddress` to
