@@ -78,9 +78,7 @@ describe("useEncryptionKeys", () => {
     const signMessage: SignMessage = async () => {
       throw new Error("user rejected signature");
     };
-    const { result } = renderHook(() =>
-      useEncryptionKeys({ address: "Wallet-1111", signMessage }),
-    );
+    const { result } = renderHook(() => useEncryptionKeys({ address: "Wallet-1111", signMessage }));
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.error?.message).toMatch(/user rejected/);

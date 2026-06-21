@@ -68,7 +68,13 @@ export function useE2EChat(options: UseE2EChatOptions): UseE2EChatResult {
   const client = useMemo(
     () =>
       identity
-        ? new P2PChatClient({ transport, identity, peerAddress: peer, scanLimit, allowPlaintextFallback })
+        ? new P2PChatClient({
+            transport,
+            identity,
+            peerAddress: peer,
+            scanLimit,
+            allowPlaintextFallback,
+          })
         : null,
     [transport, identity, peer, scanLimit, allowPlaintextFallback],
   );
@@ -93,7 +99,8 @@ export function useE2EChat(options: UseE2EChatOptions): UseE2EChatResult {
   const send = useCallback(
     async (plaintext: string) => {
       const c = clientRef.current;
-      if (!c || !chatId) throw new Error("@tetrac/p2p-sdk: chat not ready (missing identity or chatId)");
+      if (!c || !chatId)
+        throw new Error("@tetrac/p2p-sdk: chat not ready (missing identity or chatId)");
       await c.send(chatId, plaintext);
       await refresh();
     },
@@ -111,7 +118,9 @@ export function useE2EChat(options: UseE2EChatOptions): UseE2EChatResult {
     let cancelled = false;
     let interval: ReturnType<typeof setInterval> | undefined;
 
-    (async () => {
+    // Fire-and-forget: the effect body can't be async, so the promise is
+    // intentionally not awaited (cleanup is handled via `cancelled` + clearInterval).
+    void (async () => {
       setLoading(true);
       try {
         if (autoPublishKey) await c.ensureChat(chatId, peer);

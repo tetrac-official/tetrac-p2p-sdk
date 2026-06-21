@@ -202,7 +202,9 @@ export class P2PChatClient {
     } else if (this.allowPlaintextFallback) {
       content = formatPlaintextMessage(plaintext);
       encrypted = false;
-      this.log.warn?.(`[p2p-sdk] peer key unknown for chat ${chatId} — sending PLAIN (readable on transport)`);
+      this.log.warn?.(
+        `[p2p-sdk] peer key unknown for chat ${chatId} — sending PLAIN (readable on transport)`,
+      );
     } else {
       throw new Error(
         `@tetrac/p2p-sdk: peer encryption key not found for chat ${chatId}. ` +
@@ -221,7 +223,10 @@ export class P2PChatClient {
    * strip `PLAIN:`, and classify each. Returns ordered `DecodedMessage`s.
    */
   async getMessages(chatId: string): Promise<DecodedMessage[]> {
-    const [raw, peerKey] = await Promise.all([this.transport.getMessages(chatId), this.getPeerKey(chatId)]);
+    const [raw, peerKey] = await Promise.all([
+      this.transport.getMessages(chatId),
+      this.getPeerKey(chatId),
+    ]);
     return raw.map((m) => this.decode(m, peerKey));
   }
 
@@ -239,7 +244,9 @@ export class P2PChatClient {
       if (peerKey) {
         decrypted = decryptMessage(m.content, peerKey, this.identity.keypair.secretKey);
         if (decrypted === null) {
-          this.log.warn?.(`[p2p-sdk] decrypt failed for msg[${m.messageIndex}] in chat (isMe=${isMe})`);
+          this.log.warn?.(
+            `[p2p-sdk] decrypt failed for msg[${m.messageIndex}] in chat (isMe=${isMe})`,
+          );
         }
       }
     }

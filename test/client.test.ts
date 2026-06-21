@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { isEncryptedMessage, isPlaintextMessage, isPubkeyMessage, formatPubkeyMessage } from "../src/protocol.js";
+import {
+  isEncryptedMessage,
+  isPlaintextMessage,
+  isPubkeyMessage,
+  formatPubkeyMessage,
+} from "../src/protocol.js";
 import { P2PChatClient } from "../src/client.js";
 import { makePair, makeIdentity } from "./helpers.js";
 

@@ -11,17 +11,8 @@ export {
   type UseEncryptionKeysResult,
 } from "./useEncryptionKeys.js";
 
-export {
-  useE2EChat,
-  type UseE2EChatOptions,
-  type UseE2EChatResult,
-} from "./useE2EChat.js";
+export { useE2EChat, type UseE2EChatOptions, type UseE2EChatResult } from "./useE2EChat.js";
 
 // Re-export the most useful core types so consumers can stay on one import path.
-export type {
-  Transport,
-  RawMessage,
-  P2PIdentity,
-  DecodedMessage,
-} from "../transport.js";
+export type { Transport, RawMessage, P2PIdentity, DecodedMessage } from "../transport.js";
 export type { BoxKeyPair, SignMessage } from "../crypto.js";

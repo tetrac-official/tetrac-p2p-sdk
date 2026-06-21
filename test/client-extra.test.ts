@@ -19,12 +19,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  deriveEncryptionKeypair,
-  decryptMessage,
-  toBase64,
-  fromBase64,
-} from "../src/crypto.js";
+import { deriveEncryptionKeypair, decryptMessage, toBase64, fromBase64 } from "../src/crypto.js";
 import { formatPubkeyMessage } from "../src/protocol.js";
 import { P2PChatClient } from "../src/client.js";
 import type { Transport, RawMessage, SendMessageArgs } from "../src/transport.js";
@@ -59,7 +54,9 @@ describe("decryptMessage failure branches", () => {
     // nonce or ciphertext, and any decode/length throw is caught -> null.
     expect(decryptMessage("ENC:!!!:@@@", pub, sec)).toBeNull();
     expect(decryptMessage("ENC:notbase64!:alsobad@", pub, sec)).toBeNull();
-    expect(decryptMessage(`ENC:${toBase64(new Uint8Array(3))}:${toBase64(new Uint8Array(3))}`, pub, sec)).toBeNull();
+    expect(
+      decryptMessage(`ENC:${toBase64(new Uint8Array(3))}:${toBase64(new Uint8Array(3))}`, pub, sec),
+    ).toBeNull();
   });
 });
 
@@ -183,7 +180,11 @@ describe("peer-key cache invalidation", () => {
     expect(await alice.getPeerKey(CHAT)).toBeNull();
 
     // Bob publishes after the first (cache-miss) scan.
-    transport.push({ messageIndex: 0, sender: bobId.address, content: formatPubkeyMessage(bobId.keypair.publicKey) });
+    transport.push({
+      messageIndex: 0,
+      sender: bobId.address,
+      content: formatPubkeyMessage(bobId.keypair.publicKey),
+    });
 
     // Without clearing, the previous (null) result was never cached, so a fresh
     // scan still finds the key — but to make the re-scan path explicit, clear first.
@@ -197,7 +198,11 @@ describe("peer-key cache invalidation", () => {
     const bobId = await makeIdentity(2);
     const charlieId = await makeIdentity(3);
     const transport = new ArrayTransport(aliceId.address, [
-      { messageIndex: 0, sender: bobId.address, content: formatPubkeyMessage(bobId.keypair.publicKey) },
+      {
+        messageIndex: 0,
+        sender: bobId.address,
+        content: formatPubkeyMessage(bobId.keypair.publicKey),
+      },
     ]);
     const alice = new P2PChatClient({ transport, identity: aliceId });
 
@@ -205,7 +210,11 @@ describe("peer-key cache invalidation", () => {
     expect(Array.from(first!)).toEqual(Array.from(bobId.keypair.publicKey));
 
     // A new, later, valid key appears. Cached call still returns the old one.
-    transport.push({ messageIndex: 1, sender: charlieId.address, content: formatPubkeyMessage(charlieId.keypair.publicKey) });
+    transport.push({
+      messageIndex: 1,
+      sender: charlieId.address,
+      content: formatPubkeyMessage(charlieId.keypair.publicKey),
+    });
     const cached = await alice.getPeerKey(CHAT);
     expect(cached).toBe(first); // identical cached reference
 
@@ -280,7 +289,11 @@ describe("ensureChat createChat behaviour", () => {
     const bobId = await makeIdentity(2);
     const transport = new RecordingTransport(aliceId.address);
     // Pre-seed a message so the chat is non-empty.
-    transport.seed({ messageIndex: 0, sender: bobId.address, content: formatPubkeyMessage(bobId.keypair.publicKey) });
+    transport.seed({
+      messageIndex: 0,
+      sender: bobId.address,
+      content: formatPubkeyMessage(bobId.keypair.publicKey),
+    });
 
     await new P2PChatClient({ transport, identity: aliceId }).ensureChat(CHAT, "bob-address");
     expect(transport.createChatCalls).toEqual([]); // not created (already populated)
@@ -316,7 +329,11 @@ describe("scanLimit", () => {
       { messageIndex: 0, sender: bobId.address, content: "PLAIN:noise0" },
       { messageIndex: 1, sender: bobId.address, content: "PLAIN:noise1" },
       { messageIndex: 2, sender: bobId.address, content: "PLAIN:noise2" },
-      { messageIndex: 3, sender: bobId.address, content: formatPubkeyMessage(bobId.keypair.publicKey) },
+      {
+        messageIndex: 3,
+        sender: bobId.address,
+        content: formatPubkeyMessage(bobId.keypair.publicKey),
+      },
     ];
     const transport = new ArrayTransport(aliceId.address, seeded);
 
@@ -338,7 +355,10 @@ describe("scanLimit", () => {
 /** Minimal Transport backed by a flat in-memory array (single sender). */
 class ArrayTransport implements Transport {
   private readonly store: RawMessage[];
-  constructor(private readonly sender: string, seeded: RawMessage[]) {
+  constructor(
+    private readonly sender: string,
+    seeded: RawMessage[],
+  ) {
     this.store = [...seeded];
   }
   push(m: RawMessage): void {
@@ -369,7 +389,11 @@ class RecordingTransport implements Transport {
   }
   async sendMessage(args: SendMessageArgs): Promise<{ id: string }> {
     this.sent.push(args);
-    this.store.push({ messageIndex: args.messageIndex, sender: this.sender, content: args.content });
+    this.store.push({
+      messageIndex: args.messageIndex,
+      sender: this.sender,
+      content: args.content,
+    });
     return { id: `rec-${args.messageIndex}` };
   }
   async getMessages(): Promise<RawMessage[]> {

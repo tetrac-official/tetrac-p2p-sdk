@@ -25,7 +25,9 @@ export const DEFAULT_KEY_DERIVATION_CONTEXT = "shyft-encryption-key-v1";
 
 // ========== Base64 (universal: Node Buffer or browser btoa/atob) ==========
 
-const hasBuffer = typeof globalThis !== "undefined" && typeof (globalThis as { Buffer?: unknown }).Buffer !== "undefined";
+const hasBuffer =
+  typeof globalThis !== "undefined" &&
+  typeof (globalThis as { Buffer?: unknown }).Buffer !== "undefined";
 
 /** Encode bytes to a standard base64 string. Works in browser, Node, and SSR. */
 export function toBase64(bytes: Uint8Array): string {

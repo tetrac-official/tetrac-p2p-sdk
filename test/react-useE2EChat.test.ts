@@ -88,7 +88,11 @@ describe("useE2EChat", () => {
 
     const { result } = renderHook(() =>
       useE2EChat({
-        transport: aliceT, identity: aliceId, chatId: CHAT, peer: bobId.address, pollIntervalMs: 0,
+        transport: aliceT,
+        identity: aliceId,
+        chatId: CHAT,
+        peer: bobId.address,
+        pollIntervalMs: 0,
       }),
     );
 
@@ -115,7 +119,11 @@ describe("useE2EChat", () => {
 
     const { result } = renderHook(() =>
       useE2EChat({
-        transport: aliceT, identity: aliceId, chatId: CHAT, peer: bobId.address, pollIntervalMs: 0,
+        transport: aliceT,
+        identity: aliceId,
+        chatId: CHAT,
+        peer: bobId.address,
+        pollIntervalMs: 0,
       }),
     );
     await waitFor(() => expect(result.current.ready).toBe(true));
@@ -132,7 +140,11 @@ describe("useE2EChat", () => {
 
     const { result } = renderHook(() =>
       useE2EChat({
-        transport: aliceT, identity: aliceId, chatId: CHAT, peer: bobId.address, pollIntervalMs: 25,
+        transport: aliceT,
+        identity: aliceId,
+        chatId: CHAT,
+        peer: bobId.address,
+        pollIntervalMs: 25,
       }),
     );
     await waitFor(() => expect(result.current.peerKeyFound).toBe(true));
