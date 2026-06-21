@@ -1,0 +1,89 @@
+{
+  "name": "@tetrac/p2p-sdk",
+  "version": "0.1.0",
+  "description": "Reusable, transport-agnostic peer-to-peer end-to-end encrypted messaging SDK for Next.js / React frontends. NaCl Box (X25519-XSalsa20-Poly1305) crypto with a pluggable transport interface and ready-made React hooks.",
+  "license": "MIT",
+  "author": "Tetrac",
+  "homepage": "https://github.com/tetrac-official/tetrac-p2p-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tetrac-official/tetrac-p2p-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tetrac-official/tetrac-p2p-sdk/issues"
+  },
+  "keywords": [
+    "e2e",
+    "encryption",
+    "p2p",
+    "messaging",
+    "chat",
+    "nacl",
+    "tweetnacl",
+    "x25519",
+    "nextjs",
+    "react",
+    "sdk"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "require": "./dist/react/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "tweetnacl": "1.0.3"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

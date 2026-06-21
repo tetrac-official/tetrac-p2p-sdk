@@ -1,0 +1,12 @@
+# Whitelist is enforced via "files" in package.json; this is a safety net.
+src/
+test/
+examples/
+node_modules/
+coverage/
+*.tsbuildinfo
+tsconfig.json
+tsup.config.ts
+vitest.config.ts
+.gitignore
+*.tgz
