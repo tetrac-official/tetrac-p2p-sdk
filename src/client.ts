@@ -32,6 +32,15 @@ export interface Logger {
 export interface P2PChatClientOptions {
   transport: Transport;
   identity: P2PIdentity;
+  /**
+   * Expected peer address. When set, only a `PUBKEY:` published by THIS sender
+   * is accepted as the peer key — every other sender's key is ignored. Strongly
+   * recommended whenever the transport does not itself guarantee that only the
+   * two intended participants can post (otherwise a third party could inject a
+   * key and MITM the session). Leave unset only when the transport enforces
+   * participants (e.g. a 2-party on-chain PDA).
+   */
+  peerAddress?: string;
   /** Max messages to scan when locating the peer key. Default 60. */
   scanLimit?: number;
   /**
@@ -56,6 +65,7 @@ export interface SendResult {
 export class P2PChatClient {
   private readonly transport: Transport;
   private readonly identity: P2PIdentity;
+  private readonly peerAddress?: string;
   private readonly scanLimit: number;
   private readonly allowPlaintextFallback: boolean;
   private readonly log: Logger;
@@ -66,6 +76,7 @@ export class P2PChatClient {
   constructor(options: P2PChatClientOptions) {
     this.transport = options.transport;
     this.identity = options.identity;
+    this.peerAddress = options.peerAddress;
     this.scanLimit = options.scanLimit ?? 60;
     this.allowPlaintextFallback = options.allowPlaintextFallback ?? true;
     this.log = options.logger ?? {};
@@ -112,18 +123,28 @@ export class P2PChatClient {
    * sender other than us, within the first `scanLimit` messages. Cached per
    * chat for the lifetime of this client.
    *
-   * @param force re-scan even if a cached value exists.
+   * If `peerAddress` is pinned (constructor or `opts.peerAddress`), only that
+   * sender's key is accepted; all other senders are ignored. See the
+   * {@link P2PChatClientOptions.peerAddress} note for the MITM rationale.
+   *
+   * @param opts.force re-scan even if a cached value exists.
+   * @param opts.peerAddress override the pinned expected peer for this call.
    */
-  async getPeerKey(chatId: string, opts: { force?: boolean } = {}): Promise<Uint8Array | null> {
+  async getPeerKey(
+    chatId: string,
+    opts: { force?: boolean; peerAddress?: string } = {},
+  ): Promise<Uint8Array | null> {
     if (!opts.force && this.peerKeyCache.has(chatId)) {
       return this.peerKeyCache.get(chatId)!;
     }
 
+    const expectedPeer = opts.peerAddress ?? this.peerAddress;
     const messages = await this.transport.getMessages(chatId);
     let latest: Uint8Array | null = null;
 
     for (const m of messages.slice(0, this.scanLimit)) {
       if (m.sender === this.identity.address) continue;
+      if (expectedPeer && m.sender !== expectedPeer) continue; // pin to the expected peer
       if (!isPubkeyMessage(m.content)) continue;
       const key = parsePubkeyMessage(m.content);
       if (key && key.length === 32) {

@@ -161,6 +161,23 @@ HKDF (H-3), cache TTL (H-4), nonce counters / replay detection (H-5), per-messag
 
 If your threat model requires forward secrecy today, do not rely on this version.
 
+### Transport trust boundary (key-exchange / MITM)
+
+Key exchange trusts your transport. `getPeerKey` adopts the most recent `PUBKEY:` from a sender
+other than you. If the transport does **not** guarantee that only the two intended participants can
+post (a 2-party on-chain PDA does; a permissive relay/REST backend may not), a third party could
+publish a `PUBKEY:` and be adopted as the peer — a man-in-the-middle.
+
+**Mitigation — pin the expected peer** so only that sender's key is trusted:
+
+```ts
+new P2PChatClient({ transport, identity, peerAddress: peerWalletAddress });
+// React: useE2EChat({ transport, identity, chatId, peer: peerWalletAddress })
+```
+
+Pinning is strongly recommended unless your transport already enforces participants. Verified by the
+`pins the peer key to the expected sender` test in `test/client.test.ts`.
+
 ---
 
 ## Local development with a Next.js app

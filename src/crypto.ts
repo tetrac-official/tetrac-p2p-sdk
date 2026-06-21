@@ -64,6 +64,15 @@ function getSubtle(): SubtleCrypto {
   return c.subtle;
 }
 
+/**
+ * Return a copy whose backing buffer is exactly these bytes. `Uint8Array.slice`
+ * honors the view's byteOffset/byteLength, so the result is safe to hash even
+ * when the input is a subarray view into a larger ArrayBuffer.
+ */
+function normalizeBytes(view: Uint8Array): Uint8Array {
+  return view.slice();
+}
+
 // ========== Key Derivation ==========
 
 /**
@@ -85,7 +94,13 @@ export async function deriveEncryptionKeypair(
 ): Promise<BoxKeyPair> {
   const msg = new TextEncoder().encode(`${context}:${walletAddress}`);
   const signature = await signMessage(msg);
-  const hashBuffer = await getSubtle().digest("SHA-256", signature.buffer as ArrayBuffer);
+  // Hash exactly the signature bytes. A wallet may return a Uint8Array that is
+  // a subarray view into a larger ArrayBuffer; hashing the raw `signature.buffer`
+  // would include the whole backing buffer (extra / unrelated bytes) and derive
+  // the wrong key. `normalizeBytes` copies into a fresh, exactly-sized (and
+  // never shared) ArrayBuffer, so hashing its buffer covers only the signature.
+  const sigBytes = normalizeBytes(signature);
+  const hashBuffer = await getSubtle().digest("SHA-256", sigBytes.buffer as ArrayBuffer);
   const secretKey = new Uint8Array(hashBuffer);
   return nacl.box.keyPair.fromSecretKey(secretKey);
 }

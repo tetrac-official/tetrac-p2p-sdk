@@ -16,7 +16,12 @@ export interface UseE2EChatOptions {
   identity: P2PIdentity | null;
   /** Chat id. Null disables the hook (no polling, no client). */
   chatId: string | null;
-  /** The peer's address — only used if the transport implements `createChat`. */
+  /**
+   * The peer's address. Used to create the chat (if the transport implements
+   * `createChat`) AND to pin key exchange: when set, only this sender's
+   * `PUBKEY:` is trusted as the peer key (recommended — see
+   * {@link P2PChatClientOptions.peerAddress}).
+   */
   peer?: string;
   /** Poll interval in ms. Default 30000. Set `0` to disable polling. */
   pollIntervalMs?: number;
@@ -63,9 +68,9 @@ export function useE2EChat(options: UseE2EChatOptions): UseE2EChatResult {
   const client = useMemo(
     () =>
       identity
-        ? new P2PChatClient({ transport, identity, scanLimit, allowPlaintextFallback })
+        ? new P2PChatClient({ transport, identity, peerAddress: peer, scanLimit, allowPlaintextFallback })
         : null,
-    [transport, identity, scanLimit, allowPlaintextFallback],
+    [transport, identity, peer, scanLimit, allowPlaintextFallback],
   );
 
   // Keep the active client in a ref for the polling closure / send callback.

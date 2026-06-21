@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { isEncryptedMessage, isPlaintextMessage, isPubkeyMessage } from "../src/protocol.js";
-import { makePair } from "./helpers.js";
+import { isEncryptedMessage, isPlaintextMessage, isPubkeyMessage, formatPubkeyMessage } from "../src/protocol.js";
+import { P2PChatClient } from "../src/client.js";
+import { makePair, makeIdentity } from "./helpers.js";
 
 const CHAT = "chat-1";
 
@@ -60,6 +61,30 @@ describe("P2PChatClient", () => {
     const plain = view.find((m) => m.isPlaintext);
     expect(plain?.decrypted).toBe("no encryption yet");
     expect(isPlaintextMessage(plain!.content)).toBe(true);
+  });
+
+  it("pins the peer key to the expected sender (ignores an injected key)", async () => {
+    // Bob publishes his real key; Mallory injects a later PUBKEY on a permissive transport.
+    const { bob, aliceId, bobId, transport } = await makePair();
+    await bob.publishMyKey(CHAT);
+
+    const mallory = await makeIdentity(666);
+    const malloryT = transport.withSender(mallory.address);
+    await malloryT.sendMessage({
+      chatId: CHAT,
+      messageIndex: 99,
+      content: formatPubkeyMessage(mallory.keypair.publicKey),
+    });
+
+    // Unpinned: most-recent-wins adopts Mallory's key (the MITM the pin prevents).
+    const unpinned = new P2PChatClient({ transport, identity: aliceId });
+    const adopted = await unpinned.getPeerKey(CHAT);
+    expect(Array.from(adopted!)).toEqual(Array.from(mallory.keypair.publicKey));
+
+    // Pinned to Bob: Mallory's key is ignored, Bob's real key is used.
+    const pinned = new P2PChatClient({ transport, identity: aliceId, peerAddress: bobId.address });
+    const trusted = await pinned.getPeerKey(CHAT);
+    expect(Array.from(trusted!)).toEqual(Array.from(bobId.keypair.publicKey));
   });
 
   it("throws instead of PLAIN when fallback is disabled", async () => {
