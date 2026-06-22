@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-06-22
+
+### Removed
+
+- **BREAKING: dropped `isPayment` / `paymentAmount` from the `Transport` contract.** These optional
+  fields are gone from `RawMessage`, `SendMessageArgs`, and `DecodedMessage`, and the
+  `InMemoryTransport` / `P2PChatClient` no longer pass them through. The SDK is payment-agnostic — a
+  transport moves only opaque `content` strings — so app-specific payment metadata never belonged in
+  its public types. Apps that need payment state should carry it in their own layer; recording it on
+  a public chain also de-anonymizes otherwise-private off-chain transfers. The reference
+  `examples/solana-transport.ts` and the README `Transport` snippet were updated to match.
+
 ## [0.1.1] - 2026-06-21
 
 _No changes to the shipped crypto, wire format, or public API since 0.1.0 — tooling, docs, and tests only._

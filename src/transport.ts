@@ -22,9 +22,6 @@ export interface RawMessage {
   content: string;
   /** Optional transport timestamp (seconds or ms — transport-defined). */
   timestamp?: number;
-  /** Optional payment metadata, passed through untouched. */
-  isPayment?: boolean;
-  paymentAmount?: number;
 }
 
 /** Arguments for sending one message. */
@@ -32,8 +29,6 @@ export interface SendMessageArgs {
   chatId: string;
   messageIndex: number;
   content: string;
-  isPayment?: boolean;
-  paymentAmount?: number;
 }
 
 /**
@@ -88,6 +83,4 @@ export interface DecodedMessage {
   /** True if this message was sent by the current identity. */
   isMe: boolean;
   timestamp?: number;
-  isPayment?: boolean;
-  paymentAmount?: number;
 }

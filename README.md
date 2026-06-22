@@ -101,8 +101,7 @@ Implement this to plug in any backend:
 
 ```ts
 interface Transport {
-  sendMessage(args: { chatId: string; messageIndex: number; content: string;
-                      isPayment?: boolean; paymentAmount?: number }): Promise<{ id: string }>;
+  sendMessage(args: { chatId: string; messageIndex: number; content: string }): Promise<{ id: string }>;
   getMessages(chatId: string): Promise<RawMessage[]>;            // ascending by messageIndex
   createChat?(args: { chatId: string; peer: string }): Promise<{ id: string }>; // optional
   getNextMessageIndex?(chatId: string): Promise<number>;        // optional; default max(idx)+1
