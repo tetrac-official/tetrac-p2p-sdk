@@ -47,8 +47,6 @@ export class SolanaTransport implements Transport {
       Number(args.chatId),
       args.messageIndex,
       args.content,
-      args.isPayment ?? false,
-      args.paymentAmount ?? 0,
     );
     return { id };
   }
@@ -72,8 +70,6 @@ export class SolanaTransport implements Transport {
         sender: msg.sender.toBase58(),
         content: msg.content as string,
         timestamp: Number(msg.timestamp),
-        isPayment: msg.isPayment ?? false,
-        paymentAmount: Number(msg.paymentAmount ?? 0),
       });
     }
     return out;

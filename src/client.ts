@@ -261,8 +261,6 @@ export class P2PChatClient {
       isPlaintext,
       isMe,
       timestamp: m.timestamp,
-      isPayment: m.isPayment,
-      paymentAmount: m.paymentAmount,
     };
   }
 }

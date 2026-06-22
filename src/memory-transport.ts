@@ -31,8 +31,6 @@ export class InMemoryTransport implements Transport {
       sender: this.sender,
       content: args.content,
       timestamp: list.length, // deterministic, monotonic — avoids Date.now in tests
-      isPayment: args.isPayment,
-      paymentAmount: args.paymentAmount,
     });
     list.sort((a, b) => a.messageIndex - b.messageIndex);
     this.chats.set(args.chatId, list);
